@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_023/generated.py", line 21, in <module>
+    .gear(gear_teeth_count, gear_cutout_radius * 2, gear_tooth_height)
+     ^^^^
+AttributeError: 'Workplane' object has no attribute 'gear'

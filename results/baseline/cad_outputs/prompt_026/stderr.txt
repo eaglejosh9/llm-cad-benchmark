@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_026/generated.py", line 55, in <module>
+    .fillet(2)
+     ~~~~~~^^^
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 1237, in fillet
+    solid = self.findSolid()
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 746, in findSolid
+    raise ValueError(
+        "Cannot find a solid {}in the parent chain".format(message)
+    )
+ValueError: Cannot find a solid on the stack or in the parent chain

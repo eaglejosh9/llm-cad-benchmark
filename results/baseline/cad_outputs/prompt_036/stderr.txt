@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_036/generated.py", line 18, in <module>
+    .helix(diameter, height=free_length, pitch=pitch, divisions=int(num_turns * 10))
+     ^^^^^
+AttributeError: 'Workplane' object has no attribute 'helix'

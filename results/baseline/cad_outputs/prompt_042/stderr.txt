@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_042/generated.py", line 22, in <module>
+    result = cq.Compound.makeCompound([r.wrapped for r in rings])
+                                       ^^^^^^^^^
+AttributeError: 'Workplane' object has no attribute 'wrapped'

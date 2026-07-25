@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_011/generated.py", line 29, in <module>
+    .extrude(height - 2 * wall_thickness, both=True)  # Use both=True to extrude from both sides
+     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 3079, in extrude
+    r = self._extrude(until, both=both, taper=taper, upToFace=None)
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 3736, in _extrude
+    faces = self._getFaces()
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 3667, in _getFaces
+    rv.extend(wiresToFaces(self.ctx.popPendingWires()))
+                           ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 117, in popPendingWires
+    raise ValueError("No pending wires present")
+ValueError: No pending wires present

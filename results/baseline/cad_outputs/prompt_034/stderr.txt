@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_034/generated.py", line 21, in <module>
+    .sweep(
+     ~~~~~^
+        cq.Workplane("XZ")
+        ^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        isFrenet=True
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 3197, in sweep
+    r = self._sweep(
+        path.wire() if isinstance(path, Workplane) else path,
+    ...<5 lines>...
+        auxSpine,
+    )  # returns a Solid (or a compound if there were multiple)
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 3851, in _sweep
+    raise ValueError("Wire or Edge instance required")
+ValueError: Wire or Edge instance required

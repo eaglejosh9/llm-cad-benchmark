@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_008/generated.py", line 17, in <module>
+    .lineTo(top_width / 2, height / 2)
+     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 1562, in lineTo
+    startPoint = self._findFromPoint(False)
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/venv/lib/python3.13/site-packages/cadquery/cq.py", line 1360, in _findFromPoint
+    raise ValueError(f"Cannot convert object type {type(obj)} to vector.")
+ValueError: Cannot convert object type <class 'cadquery.occ_impl.shapes.Wire'> to vector.

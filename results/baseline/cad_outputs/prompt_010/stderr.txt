@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_010/generated.py", line 20, in <module>
+    .section(cq.Edge.makeLine((radius, 0), (radius * cq.cos(cq.radians(sector_start_angle)), radius * cq.sin(cq.radians(sector_start_angle)))))
+                                                     ^^^^^^
+AttributeError: module 'cadquery' has no attribute 'cos'

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/aipexws2/joshua/Open-Source-LLM-Benchmark/cad_outputs/prompt_024/generated.py", line 19, in <module>
+    hole_position = (disk_radius - hole_diameter / 2) * cq.Vector(cq.cos(angle), cq.sin(angle))
+                                                                  ^^^^^^
+AttributeError: module 'cadquery' has no attribute 'cos'
