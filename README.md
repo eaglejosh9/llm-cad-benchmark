@@ -1,134 +1,129 @@
 # Open-Source LLM CAD Benchmark
 
-**Can a local, open-source coding model write correct CAD code from a plain-text
-description — and does a more elaborate prompting strategy actually help?**
+**Can a free, locally-run coding model turn a written description of a mechanical
+part into working CAD code?**
 
-77 text prompts describing mechanical parts go to a local `qwen2.5-coder:14b`
-(via Ollama). The model writes [CadQuery](https://cadquery.readthedocs.io)
-Python, which is executed automatically; if it produces a valid STL, the STL is
-rendered to a PNG for review. Two prompting pipelines are compared on the
-identical prompt set, model, executor and renderer — the prompting strategy is
-the only variable.
+The setup in one paragraph: 77 short descriptions of mechanical parts are sent to
+`qwen2.5-coder:14b`, a model running locally through [Ollama](https://ollama.com).
+The model replies with Python code using [CadQuery](https://cadquery.readthedocs.io),
+a library that builds 3D shapes in code. That code is run automatically. If it
+produces a valid 3D model file (an STL), the model is rendered to a PNG image so a
+human can look at it and judge whether it matches what was asked for.
 
-This is **Phase 1** of a two-part summer project. Its central finding — that
-these models write *runnable* CAD code reliably but fail completely on prompts
-requiring physical reasoning — is what motivated Phase 2:
+The experiment compares **two ways of asking**, on the exact same 77 prompts, same
+model, and same rendering setup — so the only thing that changes is the prompting
+strategy:
+
+- **Baseline** — asks the model to think step by step, and retries once if the code
+  fails to run.
+- **LLM4CAD** — a reproduction of the prompting method from a published paper, which
+  uses the paper's exact wording and lets the model debug its own broken code across
+  up to three rounds of conversation.
+
+This is Phase 1 of a two-part project. Phase 2 is
 [llm-physics-inverse-design](https://github.com/eaglejosh9/llm-physics-inverse-design).
 
 ---
 
 ## Results
 
-| | Baseline (mine) | LLM4CAD (paper repro) |
+| | Baseline | LLM4CAD (paper reproduction) |
 |---|---|---|
-| Prompting | Chain-of-thought, "think step by step" | Zero-shot, paper's exact wording |
-| Ollama API | `/api/generate` — single-shot, stateless | `/api/chat` — multi-turn, stateful |
-| Debug rounds | 1 retry | up to 3, with full conversation history |
-| **Ran & rendered** | **55 / 77 = 71%** | **50 / 77 = 65%** |
-| **Strict match** (human-reviewed) | not graded | **13 / 77 = 17%** |
+| Prompting style | Think step by step | Zero-shot, paper's exact wording |
+| Conversation | Single message, no memory | Multi-turn, remembers history |
+| Retries on broken code | 1 | up to 3 |
+| **Code ran and rendered** | **55 / 77 = 71%** | **50 / 77 = 65%** |
+| **Actually matched the prompt** | not graded | **13 / 77 = 17%** |
 
-The headline: **running is not the same as correct.** The extra machinery in the
-LLM4CAD pipeline — conversation memory, three debug rounds — did not beat a much
-simpler baseline on the execution bar. And once every render is compared against
-its prompt by hand, 48% of runs turn out to have executed cleanly while building
-the wrong shape (graded `△`), leaving only 17% actually correct.
+Two things to take from this:
 
-### Where it breaks, by prompt category
+- **The more elaborate method did not win.** Conversation memory and three rounds of
+  self-debugging scored slightly *worse* at producing code that runs (65% vs 71%).
+- **Running is not the same as being correct.** Of the LLM4CAD outputs, 65% ran
+  cleanly, but only 17% actually built the shape the prompt described. The rest
+  executed fine while producing the wrong object.
 
-Strict grade on the LLM4CAD run. A prompt can belong to several categories.
+That second gap is the point of the whole benchmark. It is easy to measure whether
+code runs and easy to assume that means it worked. Here it mostly doesn't.
 
-| Category | n | Correct (`O`) | Ran & rendered |
-|---|---|---|---|
-| Geometry description | 60 | 15% | 70% |
-| Semantics | 34 | 15% | 47% |
-| Optimization | 5 | 20% | 80% |
-| Multi-part | 12 | 8% | 75% |
-| **Geometry constraints** | 16 | **0%** | 62% |
-| **Physics** | 13 | **0%** | 92% |
+### How outputs were graded
 
-Note the last row: physics-tagged prompts have the *highest* execution rate and
-the *lowest* correctness. The model reliably produces code that runs and looks
-like a plausible part — it simply never satisfies the physical relationship the
-prompt asked for. That gap is the finding this repo exists to document.
-
-### Grading scale
-
-| | Meaning |
+| Grade | Meaning |
 |---|---|
-| `O` | Code ran **and** the render matches the prompt description |
-| `△` | Code ran, but the render only partially matches (LLM4CAD run only) |
-| `X` | Code failed to run, or the output looks nothing like the prompt |
+| `O` | The code ran **and** the rendered shape matches the description |
+| `△` | The code ran, but the shape only partly matches (LLM4CAD run only) |
+| `X` | The code failed to run, or the result looks nothing like the description |
 
-**Honest limitation:** the `O`/`△` distinction is one human rater (me) comparing
-77 renders to their prompts, with no second reviewer and no computed
-shape-similarity metric such as IoU against ground-truth CAD — which does not
-exist for these prompts. The `ran & rendered` numbers, by contrast, are fully
-automated and reproducible. The LLM4CAD paper's own fuller protocol requires that
-ground truth; this is deliberately the lighter-weight half of it.
-
----
-
-## Layout
-
-```
-run_cad_eval.py             Baseline pipeline: CoT prompt, 1 retry
-run_llm4cad_eval.py         LLM4CAD repro: zero-shot, 3-round iterative debugger
-prompts/
-  EvaluationPrompts(Reasoning).xlsx    77 prompts + category tags (the input)
-results/
-  baseline/                 EvaluationPrompts_filled.xlsx  (graded O/X + model reasoning)
-    cad_outputs/            per-prompt bundle: generated.py, output.stl, render.png, stderr.txt
-  llm4cad/                  EvaluationPrompts_llm4cad.xlsx (graded O/△/X)
-    generated_scripts/      final CadQuery script per prompt
-    capture/                rendered PNG per prompt
-docs/
-  run_cad_eval.md           detailed walkthrough of the baseline pipeline
-  run_llm4cad_eval.md       detailed walkthrough of the LLM4CAD repro
-```
-
-Both pipelines originally wrote to a shared `generated_scripts/` and `capture/`
-at the repo root, so whichever ran last overwrote the other's artifacts. The
-committed `results/llm4cad/capture/` therefore holds 67 PNGs rather than a clean
-per-run set — a few are survivors of the earlier baseline run. **The
-spreadsheets are the authoritative record of every grade**; the loose artifacts
-are supporting evidence. The path constants in both scripts have since been
-fixed so each pipeline writes only under its own `results/` subfolder.
+**A limitation worth stating up front:** the `O` / `△` grades come from one person
+(the author) eyeballing 77 renders against their prompts. There was no second
+reviewer and no automated shape-comparison metric, because no ground-truth 3D models
+exist for these prompts. The "code ran and rendered" numbers, by contrast, are fully
+automated and anyone rerunning this should reproduce them.
 
 ---
 
-## Running it
+## How to run
 
-**1. Ollama, with the model pulled:**
+**1. Install Ollama and pull the model:**
 
 ```bash
 ollama pull qwen2.5-coder:14b
-ollama serve          # must answer on http://localhost:11434
+ollama serve          # must be answering on http://localhost:11434
 ```
 
-**2. Python environment** (3.13):
+**2. Set up Python** (3.13):
 
 ```bash
 python -m venv venv
 ./venv/bin/pip install -r requirements.txt
 ```
 
-**3. Run either pipeline** — paths are anchored to the repo root, so you can
-launch from anywhere:
+**3. Run either pipeline** — paths are anchored to the repo root, so it doesn't
+matter which directory you launch from:
 
 ```bash
 ./venv/bin/python run_cad_eval.py        # -> results/baseline/
 ./venv/bin/python run_llm4cad_eval.py    # -> results/llm4cad/
 ```
 
-Each writes its graded spreadsheet incrementally, so a run can be interrupted
-without losing completed prompts. Expect a few hours for 77 prompts, dominated
-by generation time. Rendering needs a working OpenGL context; on a headless box
-PyVista falls back to off-screen rendering, which is what these results used.
+Expect a few hours for all 77 prompts, almost all of it waiting on the model. Results
+are written to the spreadsheet as they finish, so an interrupted run keeps everything
+completed so far. Rendering needs OpenGL; on a machine with no display, PyVista
+renders off-screen automatically, which is how these results were produced.
 
-See [`docs/run_cad_eval.md`](docs/run_cad_eval.md) and
-[`docs/run_llm4cad_eval.md`](docs/run_llm4cad_eval.md) for a step-by-step
-account of what each stage does, including the code-cleaning and export-injection
-logic that keeps the model from writing to arbitrary file paths.
+For a step-by-step account of what each stage does, see
+[`docs/run_cad_eval.md`](docs/run_cad_eval.md) and
+[`docs/run_llm4cad_eval.md`](docs/run_llm4cad_eval.md).
+
+---
+
+## Layout
+
+```
+run_cad_eval.py             Baseline pipeline: think-step-by-step prompt, 1 retry
+run_llm4cad_eval.py         LLM4CAD reproduction: paper wording, 3-round self-debug
+
+prompts/
+  EvaluationPrompts(Reasoning).xlsx   The 77 prompts + category tags (the input)
+
+results/
+  baseline/                 Graded spreadsheet for the baseline run
+    cad_outputs/            Per prompt: generated.py, output.stl, render.png, stderr.txt
+  llm4cad/                  Graded spreadsheet for the LLM4CAD run
+    generated_scripts/      Final CadQuery script per prompt
+    capture/                Rendered PNG per prompt
+
+docs/
+  run_cad_eval.md           Walkthrough of the baseline pipeline
+  run_llm4cad_eval.md       Walkthrough of the LLM4CAD reproduction
+```
+
+One caveat about the saved files: both pipelines originally wrote images to the same
+folder, so whichever ran second overwrote some of the first one's output. A few PNGs
+in `results/llm4cad/capture/` are leftovers from the baseline run. **The spreadsheets
+are the authoritative record of every grade** — the loose image files are only
+supporting evidence. The scripts have since been fixed so each pipeline writes only
+into its own folder.
 
 ---
 
@@ -137,10 +132,12 @@ logic that keeps the model from writing to arbitrary file paths.
 The second pipeline reproduces the generation half of:
 
 > Li et al., *"LLM4CAD: Multi-Modal Large Language Models for Three-Dimensional
-> Computer-Aided Design Generation"*, Journal of Computing and Information
-> Science in Engineering, 2025.
+> Computer-Aided Design Generation"*, Journal of Computing and Information Science
+> in Engineering, 2025.
 
-Reproduced here as closely as the setup allows: the paper's system/user prompt
-wording, no chain-of-thought, and up to three rounds of self-debugging over a
-persistent conversation. The paper's Cap2/IoU evaluation against ground-truth
-models is **not** reproduced — see the limitation noted above.
+Reproduced as closely as this setup allows: the paper's prompt wording, no
+chain-of-thought, and up to three rounds of self-debugging in a single conversation.
+The paper's automated shape-similarity evaluation is **not** reproduced, since it
+requires ground-truth 3D models that don't exist for these prompts.
+
+Model — `qwen2.5-coder:14b` (Alibaba), run locally via Ollama.
